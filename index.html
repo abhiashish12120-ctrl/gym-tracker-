@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101311"><title>Forge — Gym & Diet Tracker</title>
+<style>
+:root{--bg:#0c100e;--panel:#151c18;--panel2:#1c2620;--line:#2a382f;--text:#eef5ef;--muted:#9aaa9f;--lime:#c4f06a;--red:#ff8078}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,sans-serif;padding-bottom:90px}
+header{padding:22px 18px 14px;position:sticky;top:0;background:#0c100eeb;backdrop-filter:blur(14px);z-index:4;border-bottom:1px solid #1d2921}
+.brand{font-size:12px;letter-spacing:3px;color:var(--lime);font-weight:800}.heading{font-size:26px;font-weight:850;margin:5px 0 2px}.sub{color:var(--muted);font-size:13px}
+main{max-width:760px;margin:auto;padding:16px}.page{display:none}.page.active{display:block}
+nav{position:fixed;bottom:0;left:0;right:0;background:#111813f2;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 4px calc(9px + env(safe-area-inset-bottom));z-index:5}
+nav button{background:none;border:0;color:var(--muted);font-size:11px;padding:5px 2px;min-width:58px}nav button b{display:block;font-size:19px;margin-bottom:2px}nav button.active{color:var(--lime)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:16px;margin:12px 0}
+.row{display:flex;gap:10px;align-items:center}.between{justify-content:space-between}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.metric{background:var(--panel2);border-radius:13px;padding:13px}.metric strong{display:block;font-size:24px}.metric span,.muted{color:var(--muted);font-size:12px}
+h2{font-size:19px;margin:4px 0 12px}h3{font-size:15px;margin:0 0 8px}.accent{color:var(--lime)}button,.btn{cursor:pointer;border:0;border-radius:11px;background:var(--lime);color:#10150e;font-weight:750;padding:11px 14px;font-size:14px}button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}button.danger{background:#432320;color:#ffd6d2}
+input,select,textarea{width:100%;padding:12px;background:#0e1511;color:var(--text);border:1px solid var(--line);border-radius:10px;font:inherit;margin:5px 0 12px}label{display:block;font-size:12px;color:var(--muted);margin-top:5px}
+form .row>*{flex:1}.item{padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.pill{font-size:11px;background:#273522;color:var(--lime);padding:5px 8px;border-radius:20px}
+.bar{height:8px;background:#29352d;border-radius:10px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--lime);width:0}
+.empty{color:var(--muted);padding:12px 0;font-size:13px}.small{font-size:12px;color:var(--muted)}
+canvas{width:100%;height:170px;background:#101713;border-radius:12px}
+.check{width:auto;margin:0 8px 0 0;accent-color:var(--lime)}
+@media(min-width:650px){.grid.three{grid-template-columns:repeat(3,1fr)}}
+</style></head>
+<body>
+<header><div class="brand">FORGE / PERSONAL FITNESS</div><div class="heading" id="topTitle">Your progress.</div><div class="sub" id="today"></div></header>
+<main>
+<section id="home" class="page active">
+ <div class="card"><div class="row between"><div><div class="small">TODAY'S FOCUS</div><h2 style="margin:5px 0">Build strength. Stay consistent.</h2><div class="muted">Recomposition · muscle + fat loss</div></div><span class="pill">RECOMP</span></div></div>
+ <div class="grid">
+  <div class="metric"><span>Latest weight</span><strong id="homeWeight">—</strong><span>kg</span></div>
+  <div class="metric"><span>Calories logged</span><strong id="homeCalories">0</strong><span>kcal today</span></div>
+  <div class="metric"><span>Workouts today</span><strong id="homeWorkouts">0</strong><span>completed</span></div>
+  <div class="metric"><span>Protein logged</span><strong id="homeProtein">0g</strong><span>today</span></div>
+ </div>
+ <div class="card"><div class="row between"><h2>Quick actions</h2><span class="accent">＋</span></div><div class="grid"><button onclick="show('workout')">＋ Log workout</button><button class="secondary" onclick="show('food')">＋ Log meal</button><button class="secondary" onclick="show('weight')">＋ Log weight</button><button class="secondary" onclick="show('plan')">View weekly plan</button></div></div>
+ <div class="card"><h2>Recomposition basics</h2><p class="muted">Track trends, not single-day changes. Pair progressive resistance training with sufficient protein, balanced meals, sleep and recovery. Adjust targets with a qualified professional when needed.</p></div>
+</section>
+<section id="workout" class="page">
+ <h2>Workout log</h2><div class="card"><form id="workForm"><label>Date</label><input type="date" id="wDate" required><label>Workout / muscle group</label><input id="wName" placeholder="e.g. Upper body" required><div class="row"><div><label>Exercise</label><input id="wExercise" placeholder="Bench press"></div><div><label>Sets × reps</label><input id="wSets" placeholder="3 × 10"></div></div><label>Notes (optional)</label><input id="wNotes" placeholder="Weight used, how it felt..."><button type="submit">Save workout</button></form></div><div class="card"><h3>Workout history</h3><div id="workList" class="empty">No workouts logged yet.</div></div></section>
+<section id="food" class="page">
+ <h2>Nutrition log</h2><div class="card"><form id="foodForm"><label>Date</label><input type="date" id="fDate" required><label>Meal</label><select id="fMeal"><option>Breakfast</option><option>Lunch</option><option>Snack</option><option>Dinner</option></select><label>Food / meal description</label><input id="fName" placeholder="e.g. Rice, dal and paneer" required><div class="row"><div><label>Calories (kcal)</label><input id="fCal" type="number" min="0" placeholder="450" required></div><div><label>Protein (g)</label><input id="fProtein" type="number" min="0" placeholder="25" required></div></div><div class="row"><div><label>Carbs (g)</label><input id="fCarbs" type="number" min="0" placeholder="50"></div><div><label>Fat (g)</label><input id="fFat" type="number" min="0" placeholder="15"></div></div><button type="submit">Save meal</button></form></div><div class="card"><div class="row between"><h3>Today's nutrition</h3><span class="pill" id="foodDateLabel"></span></div><div class="grid"><div class="metric"><span>Calories</span><strong id="sumCal">0</strong></div><div class="metric"><span>Protein</span><strong id="sumProtein">0g</strong></div></div><div id="foodList" class="empty">No meals logged yet.</div></div></section>
+<section id="weight" class="page">
+ <h2>Weight & progress</h2><div class="card"><form id="weightForm"><label>Date</label><input type="date" id="bDate" required><label>Body weight (kg)</label><input type="number" id="bWeight" min="1" max="500" step=".1" placeholder="e.g. 72.5" required><label>Optional note</label><input id="bNote" placeholder="Morning, before breakfast..."><button type="submit">Save weight</button></form></div><div class="card"><h3>Weight trend</h3><canvas id="weightChart" width="600" height="220"></canvas><div id="weightList" class="empty">No weight entries yet.</div></div></section>
+<section id="plan" class="page">
+ <h2>Weekly training plan</h2><p class="muted">A sample structure. Adjust exercises, volume and rest to your experience and recovery.</p>
+ <div class="card" id="planList"></div>
+ <div class="card"><h3>Personal targets</h3><form id="targetForm"><label>Daily calorie target (optional)</label><input id="targetCal" type="number" min="0" placeholder="Set your own target"><label>Daily protein target (g, optional)</label><input id="targetPro" type="number" min="0" placeholder="Set your own target"><button>Save targets</button></form><p class="small">Targets are reminders, not medical advice. Individual needs vary.</p></div>
+</section>
+<section id="settings" class="page">
+ <h2>Settings & your data</h2><div class="card"><h3>Local-only storage</h3><p class="muted">Your entries are saved in this browser on this device. There is no account, cloud sync or automatic backup. Clearing browser data may erase them.</p><button class="secondary" onclick="exportData()">Export backup (JSON)</button> <label style="margin-top:14px">Restore backup</label><input type="file" id="importFile" accept="application/json"><button class="secondary" onclick="importData()">Import backup</button></div>
+ <div class="card"><h3>Profile</h3><label>Display name (optional)</label><input id="profileName" placeholder="Your name"><button onclick="saveName()">Save name</button></div>
+ <div class="card"><h3>Reset data</h3><p class="muted">Permanently removes workout, food, weight and target entries stored by this app on this browser.</p><button class="danger" onclick="resetData()">Delete all local data</button></div>
+ <p class="small">Forge · Gym & Diet Tracker · v1.0</p>
+</section>
+</main>
+<nav>
+<button class="active" data-page="home" onclick="show('home')"><b>⌂</b>Home</button>
+<button data-page="workout" onclick="show('workout')"><b>▤</b>Workout</button>
+<button data-page="food" onclick="show('food')"><b>◉</b>Diet</button>
+<button data-page="weight" onclick="show('weight')"><b>↗</b>Weight</button>
+<button data-page="plan" onclick="show('plan')"><b>▦</b>Plan</button>
+<button data-page="settings" onclick="show('settings')"><b>⚙</b>Data</button>
+</nav>
+<script>
+const $=id=>document.getElementById(id), today=new Date().toISOString().slice(0,10);
+let db=JSON.parse(localStorage.getItem('forgeDB')||'{"workouts":[],"foods":[],"weights":[],"targets":{},"name":""}');
+function save(){localStorage.setItem('forgeDB',JSON.stringify(db));render()}
+function show(p){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===p));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));$('topTitle').textContent=({home:'Your progress.',workout:'Train with purpose.',food:'Fuel your training.',weight:'Track the trend.',plan:'Plan your week.',settings:'Your data, your control.'})[p];if(p==='weight')drawChart()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+ const foods=db.foods.filter(x=>x.date===today),ws=db.weights.slice().sort((a,b)=>b.date.localeCompare(a.date));
+ $('homeWeight').textContent=ws[0]?ws[0].weight:'—';$('homeCalories').textContent=foods.reduce((a,x)=>a+x.cal,0);$('homeProtein').textContent=foods.reduce((a,x)=>a+x.protein,0)+'g';$('homeWorkouts').textContent=db.workouts.filter(x=>x.date===today).length;
+ $('sumCal').textContent=foods.reduce((a,x)=>a+x.cal,0);$('sumProtein').textContent=foods.reduce((a,x)=>a+x.protein,0)+'g';$('foodDateLabel').textContent=today;
+ $('workList').innerHTML=db.workouts.length?db.workouts.slice().reverse().map(x=>`<div class="item"><div class="row between"><b>${esc(x.name)}</b><span class="small">${esc(x.date)}</span></div><div>${esc(x.exercise)} · ${esc(x.sets)}</div><div class="small">${esc(x.notes)}</div></div>`).join(''):'No workouts logged yet.';
+ $('foodList').innerHTML=foods.length?foods.map(x=>`<div class="item"><div class="row between"><b>${esc(x.meal)} · ${esc(x.name)}</b><span class="pill">${x.cal} kcal</span></div><div class="small">${x.protein}g protein · ${x.carbs||0}g carbs · ${x.fat||0}g fat</div></div>`).join(''):'No meals logged yet.';
+ $('weightList').innerHTML=ws.length?ws.map(x=>`<div class="item row between"><span><b>${x.weight} kg</b><span class="small"> · ${esc(x.date)}</span><div class="small">${esc(x.note)}</div></span><button class="secondary" onclick="removeWeight('${x.id}')">Delete</button></div>`).join(''):'No weight entries yet.';
+ $('targetCal').value=db.targets.cal||'';$('targetPro').value=db.targets.pro||'';$('profileName').value=db.name||'';
+}
+$('today').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+['wDate','fDate','bDate'].forEach(id=>$(id).value=today);
+$('workForm').onsubmit=e=>{e.preventDefault();db.workouts.push({id:crypto.randomUUID(),date:$('wDate').value,name:$('wName').value,exercise:$('wExercise').value,sets:$('wSets').value,notes:$('wNotes').value});e.target.reset();$('wDate').value=today;save()};
+$('foodForm').onsubmit=e=>{e.preventDefault();db.foods.push({id:crypto.randomUUID(),date:$('fDate').value,meal:$('fMeal').value,name:$('fName').value,cal:+$('fCal').value,protein:+$('fProtein').value,carbs:+$('fCarbs').value,fat:+$('fFat').value});e.target.reset();$('fDate').value=today;save()};
+$('weightForm').onsubmit=e=>{e.preventDefault();db.weights.push({id:crypto.randomUUID(),date:$('bDate').value,weight:+$('bWeight').value,note:$('bNote').value});e.target.reset();$('bDate').value=today;save();drawChart()};
+function removeWeight(id){db.weights=db.weights.filter(x=>x.id!==id);save()}
+$('targetForm').onsubmit=e=>{e.preventDefault();db.targets={cal:+$('targetCal').value||0,pro:+$('targetPro').value||0};save();alert('Targets saved')};
+function saveName(){db.name=$('profileName').value;save();alert('Name saved')}
+function drawChart(){let c=$('weightChart'),ctx=c.getContext('2d'),a=db.weights.slice().sort((x,y)=>x.date.localeCompare(y.date));ctx.clearRect(0,0,c.width,c.height);ctx.strokeStyle='#344438';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(30,15);ctx.lineTo(30,190);ctx.lineTo(580,190);ctx.stroke();if(!a.length){ctx.fillStyle='#9aaa9f';ctx.fillText('Log weight entries to see your trend',150,110);return}let vals=a.map(x=>x.weight),lo=Math.min(...vals)-1,hi=Math.max(...vals)+1;ctx.strokeStyle='#c4f06a';ctx.lineWidth=4;ctx.beginPath();a.forEach((x,i)=>{let px=40+(i/Math.max(1,a.length-1))*520,py=180-((x.weight-lo)/(hi-lo))*145;i?ctx.lineTo(px,py):ctx.moveTo(px,py)});ctx.stroke();a.forEach((x,i)=>{let px=40+(i/Math.max(1,a.length-1))*520,py=180-((x.weight-lo)/(hi-lo))*145;ctx.fillStyle='#c4f06a';ctx.beginPath();ctx.arc(px,py,5,0,Math.PI*2);ctx.fill()})}
+function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='forge-backup.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(){let f=$('importFile').files[0];if(!f)return alert('Choose a backup JSON file first');let r=new FileReader();r.onload=()=>{try{db=JSON.parse(r.result);save();alert('Backup restored')}catch(e){alert('Invalid backup file')}};r.readAsText(f)}
+function resetData(){if(confirm('Delete all local app data? This cannot be undone unless you exported a backup.')){localStorage.removeItem('forgeDB');db={workouts:[],foods:[],weights:[],targets:{},name:''};save()}}
+$('planList').innerHTML=[['Monday','Upper body'],['Tuesday','Lower body'],['Wednesday','Rest / light walk'],['Thursday','Upper body'],['Friday','Lower body'],['Saturday','Optional cardio / mobility'],['Sunday','Rest']].map(x=>`<div class="item row between"><span><b>${x[0]}</b><div class="small">${x[1]}</div></span><span class="pill">SAMPLE</span></div>`).join('');
+render();
+</script></body></html>
